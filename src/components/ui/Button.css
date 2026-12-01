@@ -7,7 +7,7 @@
   padding: 0 22px;
   border: 1px solid transparent;
   border-radius: var(--raio-botao);
-  font-size: 16px;
+  font-size: calc(16px + var(--zoom-offset, 0px));
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
@@ -75,7 +75,7 @@
 .botao--compacto {
   min-height: 38px;
   padding: 0 16px;
-  font-size: 14px;
+  font-size: calc(14px + var(--zoom-offset, 0px));
 }
 
 .botao__icone {

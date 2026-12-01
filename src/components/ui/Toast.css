@@ -39,7 +39,7 @@
 
 .toast__mensagem {
   flex: 1;
-  font-size: 15px;
+  font-size: calc(15px + var(--zoom-offset, 0px));
   line-height: 1.35;
   color: var(--cor-texto);
 }

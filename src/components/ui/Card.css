@@ -56,15 +56,15 @@
   }
 
   .page-header__sobretitulo {
-    font-size: 12px;
+    font-size: calc(12px + var(--zoom-offset, 0px));
   }
 
   .page-header__titulo {
-    font-size: 29px;
+    font-size: calc(29px + var(--zoom-offset, 0px));
   }
 
   .page-header__subtitulo {
-    font-size: 17px;
+    font-size: calc(17px + var(--zoom-offset, 0px));
   }
 
   .page-header__acoes {

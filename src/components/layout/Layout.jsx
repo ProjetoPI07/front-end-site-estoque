@@ -1,6 +1,7 @@
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AppContext";
 import Icon from "../ui/Icon";
+import ZoomButton from "./ZoomButton";
 import "./Layout.css";
 
 const ITENS = [
@@ -104,6 +105,8 @@ export function Header({ onAbrirMenu, menuAberto = false, botaoMenuRef }) {
       </div>
 
       <div className="cabecalho__direita">
+        <ZoomButton />
+
         <button
           type="button"
           className="cabecalho__sino"

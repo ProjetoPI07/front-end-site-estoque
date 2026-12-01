@@ -35,17 +35,24 @@ export default function Estoque() {
 
   const pecasFiltradas = useMemo(() => {
     const termo = busca.trim().toLowerCase();
+    const ordemStatus = { critico: 0, baixo: 1, estoque: 2 };
 
-    return pecas.filter((peca) => {
-      const combinaTexto =
-        !termo ||
-        peca.nome.toLowerCase().includes(termo) ||
-        peca.codigo.toLowerCase().includes(termo);
-      const combinaFiltro =
-        filtro === "todos" ||
-        statusPeca(peca.quantidade, peca.limiteEstoque) === filtro;
-      return combinaTexto && combinaFiltro;
-    });
+    return pecas
+      .filter((peca) => {
+        const combinaTexto =
+          !termo ||
+          peca.nome.toLowerCase().includes(termo) ||
+          peca.codigo.toLowerCase().includes(termo);
+        const combinaFiltro =
+          filtro === "todos" ||
+          statusPeca(peca.quantidade, peca.limiteEstoque) === filtro;
+        return combinaTexto && combinaFiltro;
+      })
+      .sort((a, b) => {
+        const statusA = ordemStatus[statusPeca(a.quantidade, a.limiteEstoque)];
+        const statusB = ordemStatus[statusPeca(b.quantidade, b.limiteEstoque)];
+        return statusA - statusB;
+      });
   }, [pecas, busca, filtro]);
 
   const definirRascunho = (id, quantidade) => {

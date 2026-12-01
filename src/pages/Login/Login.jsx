@@ -8,6 +8,7 @@ import { TextField } from "../../components/ui/Fields";
 import Button from "../../components/ui/Button";
 import Icon from "../../components/ui/Icon";
 import HelpButton from "../../components/layout/HelpButton";
+import ZoomButton from "../../components/layout/ZoomButton";
 import "./Login.css";
 
 function mascararIdentificador(valor) {
@@ -141,6 +142,9 @@ export default function Login() {
         </div>
       </section>
 
+      <div style={{ position: "fixed", top: 16, right: 16, zIndex: 900 }}>
+        <ZoomButton />
+      </div>
       <HelpButton />
     </div>
   );

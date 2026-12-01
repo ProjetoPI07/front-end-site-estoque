@@ -111,7 +111,7 @@ export default function FormularioPeca({ modo = "cadastro" }) {
     if (!dados.limiteEstoque) novosErros.limiteEstoque = true;
 
     const valor = valorNumerico(dados.valor);
-    if (edicao ? valor === null : dados.valor.trim() && valor === null) {
+    if (!dados.valor.trim() || valor === null) {
       novosErros.valor = true;
     }
 
@@ -120,6 +120,13 @@ export default function FormularioPeca({ modo = "cadastro" }) {
     }
     if (!edicao && quantidadeInvalidaCadastro(dados.quantidade)) {
       novosErros.quantidade = true;
+    }
+
+    const limiteInformado = Number(dados.limiteEstoque);
+    if (Number.isFinite(limiteInformado) && limiteInformado >= 0) {
+      if (Number(dados.quantidade) > limiteInformado) {
+        novosErros.quantidade = true;
+      }
     }
 
     if (Object.keys(novosErros).length > 0) {
@@ -254,6 +261,7 @@ export default function FormularioPeca({ modo = "cadastro" }) {
                 valor={dados.quantidade}
                 onChange={(valor) => alterar("quantidade", valor)}
                 min={edicao ? 0 : 1}
+                max={Number(dados.limiteEstoque) || 9999}
               />
             </div>
           </div>

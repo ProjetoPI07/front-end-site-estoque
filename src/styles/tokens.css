@@ -67,14 +67,15 @@
 
   /* Tipografia */
   --fonte-sans: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --texto-base: 19px;
-  --texto-sidebar: 18px;
-  --texto-marca: 20px;
-  --texto-titulo-pagina: 36px;
-  --texto-sobretitulo: 14px;
-  --texto-subtitulo: 19px;
-  --texto-rotulo: 16px;
-  --texto-tabela: 17px;
+  --zoom-offset: 0px;
+  --texto-base: calc(19px + var(--zoom-offset));
+  --texto-sidebar: calc(18px + var(--zoom-offset));
+  --texto-marca: calc(20px + var(--zoom-offset));
+  --texto-titulo-pagina: calc(36px + var(--zoom-offset));
+  --texto-sobretitulo: calc(14px + var(--zoom-offset));
+  --texto-subtitulo: calc(19px + var(--zoom-offset));
+  --texto-rotulo: calc(16px + var(--zoom-offset));
+  --texto-tabela: calc(17px + var(--zoom-offset));
 
   /* Espaços */
   --esp-4: 4px;

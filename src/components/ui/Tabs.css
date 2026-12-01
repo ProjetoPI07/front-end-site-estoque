@@ -20,7 +20,7 @@
   border-radius: 8px;
   background: var(--cor-aba-inativa);
   color: var(--cor-texto-secundario);
-  font-size: 16px;
+  font-size: calc(16px + var(--zoom-offset, 0px));
   font-weight: 600;
   transition:
     background var(--transicao),
@@ -46,6 +46,6 @@
 
   .tabs__item {
     min-height: 44px;
-    font-size: 15px;
+    font-size: calc(15px + var(--zoom-offset, 0px));
   }
 }

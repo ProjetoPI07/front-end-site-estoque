@@ -26,7 +26,7 @@
 }
 
 .form-cobranca__titulo {
-  font-size: 21px;
+  font-size: calc(21px + var(--zoom-offset, 0px));
   font-weight: 600;
   line-height: 1.25;
   color: var(--cor-texto);
@@ -35,7 +35,7 @@
 .form-cobranca__subtitulo {
   margin-top: 3px;
   color: var(--cor-texto-secundario);
-  font-size: 14px;
+  font-size: calc(14px + var(--zoom-offset, 0px));
 }
 
 .form-cobranca__secao {
@@ -51,7 +51,7 @@
 .form-cobranca__secao-titulo {
   margin-bottom: 14px;
   color: var(--cor-texto);
-  font-size: 16px;
+  font-size: calc(16px + var(--zoom-offset, 0px));
   font-weight: 600;
 }
 
@@ -72,12 +72,12 @@
 }
 
 .form-cobranca .campo__rotulo {
-  font-size: 15px;
+  font-size: calc(15px + var(--zoom-offset, 0px));
 }
 
 .form-cobranca .campo__input {
   height: 48px;
-  font-size: 15px;
+  font-size: calc(15px + var(--zoom-offset, 0px));
 }
 
 .form-cobranca__peca {
@@ -102,7 +102,7 @@
 .form-cobranca__erro {
   margin-top: 9px;
   color: #b91c1c;
-  font-size: 13px;
+  font-size: calc(13px + var(--zoom-offset, 0px));
   line-height: 1.4;
 }
 

@@ -43,6 +43,10 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+html.zoom-tipografia {
+  --zoom-offset: 5px;
+}
+
 body {
   margin: 0;
   min-height: 100vh;

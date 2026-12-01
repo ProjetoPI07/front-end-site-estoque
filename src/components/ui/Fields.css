@@ -6,14 +6,14 @@
 }
 
 .campo__rotulo {
-  font-size: 16px;
+  font-size: calc(16px + var(--zoom-offset, 0px));
   font-weight: 600;
   color: var(--cor-texto);
   line-height: 1.3;
 }
 
 .campo__opcional {
-  font-size: 13px;
+  font-size: calc(13px + var(--zoom-offset, 0px));
   font-weight: 400;
   color: var(--cor-texto-terciario);
 }
@@ -32,7 +32,7 @@
   border-radius: var(--raio-campo);
   background: var(--cor-superficie);
   color: var(--cor-texto);
-  font-size: 17px;
+  font-size: calc(17px + var(--zoom-offset, 0px));
   line-height: 1.3;
   transition:
     border-color var(--transicao),
@@ -139,16 +139,16 @@
 }
 
 .campo__dica {
-  font-size: 13px;
+  font-size: calc(13px + var(--zoom-offset, 0px));
   color: var(--cor-texto-terciario);
 }
 
 @media (max-width: 800px) {
   .campo__rotulo {
-    font-size: 15px;
+    font-size: calc(15px + var(--zoom-offset, 0px));
   }
 
   .campo__input {
-    font-size: 16px;
+    font-size: calc(16px + var(--zoom-offset, 0px));
   }
 }

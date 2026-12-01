@@ -32,7 +32,7 @@
 }
 
 .modal__titulo {
-  font-size: 22px;
+  font-size: calc(22px + var(--zoom-offset, 0px));
   font-weight: 600;
   line-height: 1.25;
   color: var(--cor-texto);
@@ -40,7 +40,7 @@
 
 .modal__subtitulo {
   margin-top: 6px;
-  font-size: 15px;
+  font-size: calc(15px + var(--zoom-offset, 0px));
   color: var(--cor-texto-secundario);
 }
 

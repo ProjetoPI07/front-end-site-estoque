@@ -5,7 +5,7 @@
   width: fit-content;
   padding: 6px 13px;
   border-radius: var(--raio-pill);
-  font-size: 13px;
+  font-size: calc(13px + var(--zoom-offset, 0px));
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
@@ -51,7 +51,7 @@
   border-radius: 8px;
   background: var(--cor-badge-contagem);
   color: var(--cor-primaria);
-  font-size: 13px;
+  font-size: calc(13px + var(--zoom-offset, 0px));
   font-weight: 600;
   white-space: nowrap;
 }

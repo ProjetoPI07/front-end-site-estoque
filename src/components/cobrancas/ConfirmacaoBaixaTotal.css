@@ -17,7 +17,7 @@
 
 .confirmacao-baixa__texto {
   color: var(--cor-texto-secundario);
-  font-size: 16px;
+  font-size: calc(16px + var(--zoom-offset, 0px));
   line-height: 1.55;
 }
 
@@ -36,17 +36,17 @@
   border-radius: 9px;
   background: #f8fbff;
   color: var(--cor-texto-secundario);
-  font-size: 14px;
+  font-size: calc(14px + var(--zoom-offset, 0px));
 }
 
 .confirmacao-baixa__resumo strong {
   color: var(--cor-texto);
-  font-size: 14px;
+  font-size: calc(14px + var(--zoom-offset, 0px));
   font-weight: 600;
 }
 
 .confirmacao-baixa__nota {
   color: var(--cor-texto-terciario);
-  font-size: 13px;
+  font-size: calc(13px + var(--zoom-offset, 0px));
   line-height: 1.55;
 }

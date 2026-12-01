@@ -12,7 +12,7 @@
 
 .lista-cobrancas__titulo {
   color: var(--cor-texto);
-  font-size: 20px;
+  font-size: calc(20px + var(--zoom-offset, 0px));
   font-weight: 600;
   letter-spacing: -0.01em;
 }
@@ -20,7 +20,7 @@
 .lista-cobrancas__subtitulo {
   margin-top: 4px;
   color: var(--cor-texto-secundario);
-  font-size: 14px;
+  font-size: calc(14px + var(--zoom-offset, 0px));
 }
 
 .lista-cobrancas__itens {
@@ -33,7 +33,7 @@
 .lista-cobrancas__vazio {
   padding: 48px 20px;
   color: var(--cor-texto-secundario);
-  font-size: 16px;
+  font-size: calc(16px + var(--zoom-offset, 0px));
   text-align: center;
 }
 

@@ -141,10 +141,3 @@ export const seedCobrancas = [
     vencimento: "2026-12-03",
   },
 ];
-
-export const usuarioPrototipo = {
-  nome: "Mariana Silva",
-  primeiroNome: "Mariana",
-  perfil: "Administradora",
-  email: "mariana.silva@construmoveis.com.br",
-};

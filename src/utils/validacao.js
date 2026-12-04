@@ -1,8 +1,5 @@
 import { apenasDigitos } from "./formatacao";
 
-export const SENHA_PROTOTIPO = "SENHA123";
-export const CPF_PROTOTIPO = "44433322211";
-
 export const MENSAGENS = Object.freeze({
   loginInvalido: "Dados inválidos",
   estoqueSemResultado: "Nenhuma peça encontrada.",
@@ -146,15 +143,4 @@ export function dataValida(valor) {
 export function dataNaoAnteriorHoje(iso) {
   if (!iso) return false;
   return iso >= hojeIso();
-}
-
-export function credenciaisValidas(identificador, senha) {
-  if (senha !== SENHA_PROTOTIPO) return false;
-
-  const texto = String(identificador ?? "").trim();
-  if (!texto) return false;
-
-  if (texto.includes("@")) return emailValido(texto);
-
-  return apenasDigitos(texto) === CPF_PROTOTIPO;
 }

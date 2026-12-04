@@ -329,3 +329,6 @@
     gap: 12px;
   }
 }
+.login__cadastrar { display: block; margin: 12px auto 0; border: 0; background: transparent; cursor: pointer; }
+.cadastro-funcionario { display: grid; gap: 12px; }
+.cadastro-funcionario [role="alert"] { color: #b91c1c; }

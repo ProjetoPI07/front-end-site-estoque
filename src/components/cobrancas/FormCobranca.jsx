@@ -82,6 +82,7 @@ export default function FormCobranca({ onCadastrada }) {
         {
           pecaId: peca.id,
           nome: peca.nome,
+          valorUnitario: peca.valor,
           quantidade: resultado.quantidade,
         },
       ]);

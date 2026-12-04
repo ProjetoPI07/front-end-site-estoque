@@ -5,7 +5,8 @@ import {
   rotuloCobranca,
   statusCobranca,
 } from "../../utils/status";
-import { dataIsoParaBr, formatarTelefoneExibicao } from "../../utils/formatacao";
+import { dataIsoParaBr, formatarMoeda, formatarTelefoneExibicao } from "../../utils/formatacao";
+import { totalCobrancaEmCentavos } from "../../utils/cobranca";
 import "./CobrancaCard.css";
 
 export default function CobrancaCard({
@@ -34,6 +35,11 @@ export default function CobrancaCard({
           </div>
           <StatusPill tipo={status}>{rotuloCobranca(cobranca)}</StatusPill>
         </div>
+
+        <p className="cobranca-card__total">
+          <span className="cobranca-card__rotulo">Valor total da cobrança</span>
+          <strong>R$ {formatarMoeda(totalCobrancaEmCentavos(cobranca) / 100)}</strong>
+        </p>
 
         <ul className="cobranca-card__itens">
           {cobranca.itens.map((item) => (

@@ -3,22 +3,23 @@ import { createContext, useCallback, useContext, useMemo, useState } from "react
 import {
   seedCobrancas,
   seedPecas,
-  usuarioPrototipo,
 } from "../data/seed";
-import { credenciaisValidas } from "../utils/validacao";
+import { autenticar, encerrarSessao } from "../services/autenticacao";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null);
 
-  const entrar = useCallback((identificador, senha) => {
-    if (!credenciaisValidas(identificador, senha)) return false;
-    setUsuario(usuarioPrototipo);
+  const entrar = useCallback(async (email, senha) => {
+    const perfil = await autenticar(email, senha);
+    if (!perfil) return false;
+    setUsuario(perfil);
     return true;
   }, []);
 
-  const sair = useCallback(() => {
+  const sair = useCallback(async () => {
+    await encerrarSessao();
     setUsuario(null);
   }, []);
 

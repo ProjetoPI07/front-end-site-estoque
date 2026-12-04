@@ -1,5 +1,6 @@
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AppContext";
+import { useToast } from "../../context/ToastContext";
 import Icon from "../ui/Icon";
 import ZoomButton from "./ZoomButton";
 import "./Layout.css";
@@ -15,10 +16,15 @@ const ITENS = [
 export function Sidebar({ aberto, onFechar }) {
   const { usuario, sair } = useAuth();
   const navegar = useNavigate();
+  const { mostrarToast } = useToast();
 
-  const encerrarSessao = () => {
-    sair();
-    navegar("/login", { replace: true });
+  const encerrarSessao = async () => {
+    try {
+      await sair();
+      navegar("/login", { replace: true });
+    } catch {
+      mostrarToast("erro", "Não foi possível sair. Tente novamente.");
+    }
   };
 
   return (
@@ -39,7 +45,7 @@ export function Sidebar({ aberto, onFechar }) {
 
       <div className="sidebar__saudacao">
         <span>Olá,</span>
-        <strong>{usuario?.nome ?? "Mariana Silva"}</strong>
+        <strong>{usuario.nome}</strong>
       </div>
 
       <nav className="sidebar__nav">
@@ -80,6 +86,8 @@ const TITULOS = {
 export function Header({ onAbrirMenu, menuAberto = false, botaoMenuRef }) {
   const { usuario } = useAuth();
   const { pathname } = useLocation();
+  const partes = usuario.nome.trim().split(/\s+/);
+  const iniciais = (partes[0].slice(0, 1) + (partes.length > 1 ? partes.at(-1)[0] : "")).toLocaleUpperCase("pt-BR");
 
   return (
     <header className="cabecalho">
@@ -119,11 +127,11 @@ export function Header({ onAbrirMenu, menuAberto = false, botaoMenuRef }) {
 
         <div className="usuario">
           <span className="usuario__avatar" aria-hidden="true">
-            MS
+            {iniciais}
           </span>
           <span className="usuario__dados">
-            <strong>{usuario?.nome ?? "Mariana Silva"}</strong>
-            <small>{usuario?.perfil ?? "Administradora"}</small>
+            <strong>{usuario.nome}</strong>
+            <small>{usuario.cargo}</small>
           </span>
         </div>
       </div>

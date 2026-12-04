@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AppContext";
 import { useToast } from "../../context/ToastContext";
-import { formatarCpf } from "../../utils/mascaras";
 import { MENSAGENS } from "../../utils/validacao";
 import { TextField } from "../../components/ui/Fields";
 import Button from "../../components/ui/Button";
@@ -10,32 +9,43 @@ import Icon from "../../components/ui/Icon";
 import HelpButton from "../../components/layout/HelpButton";
 import ZoomButton from "../../components/layout/ZoomButton";
 import "./Login.css";
+import CadastroFuncionario from "./CadastroFuncionario";
 
-function mascararIdentificador(valor) {
-  if (/[^\d.\-/()]/.test(valor)) return valor;
-  return formatarCpf(valor);
-}
+const chaveEmail = "construmoveis.emailLembrado";
 
 export default function Login() {
-  const [identificador, setIdentificador] = useState("");
+  const [cadastroAberto, setCadastroAberto] = useState(false);
+  const [identificador, setIdentificador] = useState(() => localStorage.getItem(chaveEmail) || "");
   const [senha, setSenha] = useState("");
-  const [lembrar, setLembrar] = useState(false);
+  const [lembrar, setLembrar] = useState(Boolean(identificador));
+  const [enviando, setEnviando] = useState(false);
   const [erros, setErros] = useState({ identificador: false, senha: false });
 
   const { entrar } = useAuth();
   const { mostrarToast } = useToast();
   const navegar = useNavigate();
 
-  const enviar = (evento) => {
+  const enviar = async (evento) => {
     evento.preventDefault();
 
-    if (entrar(identificador, senha)) {
-      navegar("/estoque", { replace: true });
-      return;
+    if (enviando) return;
+    setEnviando(true);
+    try {
+      if (await entrar(identificador, senha)) {
+        if (lembrar) localStorage.setItem(chaveEmail, identificador.trim());
+        else localStorage.removeItem(chaveEmail);
+        navegar("/estoque", { replace: true });
+        return;
+      }
+      setErros({ identificador: true, senha: true });
+      mostrarToast("erro", MENSAGENS.loginInvalido);
+    } catch (erro) {
+      mostrarToast("erro", erro instanceof TypeError
+        ? "Não foi possível conectar. Tente novamente..."
+        : erro.message);
+    } finally {
+      setEnviando(false);
     }
-
-    setErros({ identificador: true, senha: true });
-    mostrarToast("erro", MENSAGENS.loginInvalido);
   };
 
   return (
@@ -83,11 +93,11 @@ export default function Login() {
           <form onSubmit={enviar} noValidate>
             <div className="login__campos">
               <TextField
-                label="E-mail ou CPF"
-                placeholder="seu@email.com ou CPF"
+                label="E-mail"
+                placeholder="seu@email.com"
                 value={identificador}
                 onChange={(valor) => {
-                  setIdentificador(mascararIdentificador(valor));
+                  setIdentificador(valor);
                   setErros((atuais) => ({ ...atuais, identificador: false }));
                 }}
                 erro={erros.identificador}
@@ -119,7 +129,7 @@ export default function Login() {
                 <span className="login__caixa" aria-hidden="true">
                   <Icon name="check" size={12} strokeWidth={2.4} />
                 </span>
-                Lembrar de mim
+                Lembrar meu e-mail
               </label>
 
               <a
@@ -133,12 +143,23 @@ export default function Login() {
 
             <Button
               type="submit"
+              disabled={enviando}
               icone="arrowRight"
               className="login__entrar"
             >
-              Entrar
+              {enviando ? "Entrando…" : "Entrar"}
             </Button>
           </form>
+          <button type="button" className="login__link login__cadastrar" disabled={enviando}
+            onClick={() => setCadastroAberto(true)}>Cadastrar</button>
+          {cadastroAberto && <CadastroFuncionario onFechar={() => setCadastroAberto(false)}
+            onSucesso={email => {
+              setCadastroAberto(false);
+              setIdentificador(email);
+              setSenha("");
+              setErros({ identificador: false, senha: false });
+              mostrarToast("sucesso", "Funcionário cadastrado. Entre com sua senha.");
+            }} />}
         </div>
       </section>
 

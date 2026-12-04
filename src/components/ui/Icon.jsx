@@ -72,6 +72,13 @@ function conteudoDoIcone(nome) {
           <path d="m20 20-4-4" />
         </>
       );
+    case "settings":
+      return (
+        <>
+          <path d="m9 3 1-1h4l.6 2.5 1.8 1 2.4-.7 2 3.4-1.8 1.8v3.9l1.8 1.8-2 3.4-2.4-.7-1.8 1L14 22h-4l-.6-2.6-1.8-1-2.4.7-2-3.4L5 13.9V10L3.2 8.2l2-3.4 2.4.7 1.8-1Z" />
+          <circle cx="12" cy="12" r="3" />
+        </>
+      );
     case "save":
       return (
         <>

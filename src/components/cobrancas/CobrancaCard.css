@@ -67,6 +67,13 @@
   font-size: calc(14px + var(--zoom-offset, 0px));
 }
 
+.cobranca-card__total {
+  display: grid;
+  margin-top: 16px;
+  color: var(--cor-texto);
+  font-size: calc(24px + var(--zoom-offset, 0px));
+}
+
 .cobranca-card__itens {
   display: flex;
   flex-wrap: wrap;

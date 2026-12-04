@@ -40,6 +40,19 @@ export function useAuth() {
 
 const DadosContext = createContext(null);
 
+function hojeIso() {
+  return new Date().toLocaleDateString("sv-SE");
+}
+
+function registrarBaixa(cobranca, parcelas) {
+  if (!parcelas || cobranca.parcelasPagas >= cobranca.parcelas) return cobranca;
+  return {
+    ...cobranca,
+    parcelasPagas: cobranca.parcelasPagas + parcelas,
+    pagamentos: [...cobranca.pagamentos, { data: hojeIso(), parcelas }],
+  };
+}
+
 function proximoId(itens) {
   return itens.reduce((maior, item) => Math.max(maior, item.id), 0) + 1;
 }
@@ -91,6 +104,8 @@ export function DadosProvider({ children }) {
       {
         ...dados,
         id: proximoId(atuais),
+        dataVenda: hojeIso(),
+        pagamentos: [],
         parcelasPagas: 0,
       },
     ]);
@@ -100,13 +115,7 @@ export function DadosProvider({ children }) {
     setCobrancas((atuais) =>
       atuais.map((cobranca) =>
         cobranca.id === id
-          ? {
-              ...cobranca,
-              parcelasPagas: Math.min(
-                cobranca.parcelas,
-                cobranca.parcelasPagas + 1,
-              ),
-            }
+          ? registrarBaixa(cobranca, 1)
           : cobranca,
       ),
     );
@@ -116,7 +125,7 @@ export function DadosProvider({ children }) {
     setCobrancas((atuais) =>
       atuais.map((cobranca) =>
         cobranca.id === id
-          ? { ...cobranca, parcelasPagas: cobranca.parcelas }
+          ? registrarBaixa(cobranca, cobranca.parcelas - cobranca.parcelasPagas)
           : cobranca,
       ),
     );

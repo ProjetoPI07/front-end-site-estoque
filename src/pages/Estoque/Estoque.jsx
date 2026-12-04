@@ -4,7 +4,6 @@ import { PageHeader } from "../../components/ui/Card";
 import Card from "../../components/ui/Card";
 import { TextField, SelectField } from "../../components/ui/Fields";
 import { IconButton } from "../../components/ui/Button";
-import Stepper from "../../components/ui/Stepper";
 import StatusPill from "../../components/ui/StatusPill";
 import Icon from "../../components/ui/Icon";
 import Modal from "../../components/ui/Modal";
@@ -26,10 +25,9 @@ const FILTROS = [
 ];
 
 export default function Estoque() {
-  const { pecas, ajustarQuantidade } = useDados();
+  const { pecas } = useDados();
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState("todos");
-  const [rascunhos, setRascunhos] = useState({});
   const [detalhe, setDetalhe] = useState(null);
   const navegar = useNavigate();
 
@@ -54,22 +52,6 @@ export default function Estoque() {
         return statusA - statusB;
       });
   }, [pecas, busca, filtro]);
-
-  const definirRascunho = (id, quantidade) => {
-    setRascunhos((atuais) => ({ ...atuais, [id]: quantidade }));
-  };
-
-  const salvarQuantidade = (peca) => {
-    const quantidade = rascunhos[peca.id];
-    if (quantidade === undefined) return;
-
-    ajustarQuantidade(peca.id, quantidade);
-    setRascunhos((atuais) => {
-      const copia = { ...atuais };
-      delete copia[peca.id];
-      return copia;
-    });
-  };
 
   const abrirEdicao = (peca) => {
     setDetalhe(null);
@@ -109,12 +91,10 @@ export default function Estoque() {
             <span role="columnheader">Código</span>
             <span role="columnheader">Status</span>
             <span role="columnheader">Quantidade</span>
-            <span role="columnheader">Salvar</span>
+            <span role="columnheader">CONFIGURAR</span>
           </div>
 
           {pecasFiltradas.map((peca) => {
-            const exibida = rascunhos[peca.id] ?? peca.quantidade;
-            const pendente = exibida !== peca.quantidade;
             const status = statusPeca(peca.quantidade, peca.limiteEstoque);
 
             return (
@@ -143,21 +123,14 @@ export default function Estoque() {
                 </span>
 
                 <div className="tabela__quantidade" role="cell">
-                  <Stepper
-                    valor={exibida}
-                    onChange={(valor) => definirRascunho(peca.id, valor)}
-                    ordem="aumento-primeiro"
-                    rotulo={`Quantidade de ${peca.nome}`}
-                  />
+                  {peca.quantidade}
                 </div>
 
                 <span role="cell">
                   <IconButton
-                    icone="save"
-                    rotulo={`Salvar quantidade de ${peca.nome}`}
-                    disabled={!pendente}
-                    className={pendente ? "tabela__salvar--ativo" : ""}
-                    onClick={() => salvarQuantidade(peca)}
+                    icone="settings"
+                    rotulo={`Configurar ${peca.nome}`}
+                    onClick={() => abrirEdicao(peca)}
                   />
                 </span>
               </div>
@@ -228,7 +201,7 @@ export default function Estoque() {
               </div>
               <div>
                 <dt>Quantidade atual</dt>
-                <dd>{rascunhos[detalhe.id] ?? detalhe.quantidade}</dd>
+                <dd>{detalhe.quantidade}</dd>
               </div>
               <div>
                 <dt>Limite de estoque</dt>
@@ -244,14 +217,14 @@ export default function Estoque() {
               <span>Situação</span>
               <StatusPill
                 tipo={statusPeca(
-                  rascunhos[detalhe.id] ?? detalhe.quantidade,
+                  detalhe.quantidade,
                   detalhe.limiteEstoque,
                 )}
               >
                 {
                   rotuloStatusPeca[
                     statusPeca(
-                      rascunhos[detalhe.id] ?? detalhe.quantidade,
+                      detalhe.quantidade,
                       detalhe.limiteEstoque,
                     )
                   ]

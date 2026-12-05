@@ -26,6 +26,13 @@ npm run dev
 
 O Vite abre a aplicação em `http://localhost:5173`.
 
+### Pré-visualizar sem login
+
+Durante o desenvolvimento, abra `http://localhost:5173/estoque?preview=1`.
+Esse modo usa um usuário de demonstração e os dados locais, sem exigir login ou
+backend. Ele só funciona com `npm run dev`; o build de produção continua exigindo
+autenticação.
+
 Outros scripts:
 
 ```bash

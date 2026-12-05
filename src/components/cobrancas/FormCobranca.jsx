@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Card from "../ui/Card";
 import Button from "../ui/Button";
 import Icon from "../ui/Icon";
@@ -25,13 +25,14 @@ const PARCELAS = Array.from({ length: 12 }, (_, indice) => ({
 }));
 
 export default function FormCobranca({ onCadastrada }) {
-  const { pecas, cadastrarCobranca } = useDados();
+  const { pecas, estoquesVendedores, cadastrarCobranca } = useDados();
   const { mostrarToast } = useToast();
   const formularioRef = useRef(null);
 
   const [cliente, setCliente] = useState("");
   const [documento, setDocumento] = useState("");
   const [telefone, setTelefone] = useState("");
+  const [vendedor, setVendedor] = useState("");
   const [pecaId, setPecaId] = useState("");
   const [quantidade, setQuantidade] = useState("1");
   const [itens, setItens] = useState([]);
@@ -40,6 +41,18 @@ export default function FormCobranca({ onCadastrada }) {
   const [dataLimite, setDataLimite] = useState("");
   const [erros, setErros] = useState({});
   const [erroItem, setErroItem] = useState("");
+  const [itemFeedback, setItemFeedback] = useState("");
+  const [itemDestacado, setItemDestacado] = useState(null);
+  const estoqueVendedor = vendedor ? estoquesVendedores[vendedor] : {};
+
+  useEffect(() => {
+    if (!itemDestacado) return undefined;
+    const timer = window.setTimeout(() => {
+      setItemDestacado(null);
+      setItemFeedback("");
+    }, 2400);
+    return () => window.clearTimeout(timer);
+  }, [itemDestacado]);
 
   const limparErro = (campo) => {
     setErros((atuais) => {
@@ -59,7 +72,12 @@ export default function FormCobranca({ onCadastrada }) {
 
   const adicionarPeca = () => {
     const peca = pecas.find((item) => item.id === Number(pecaId));
-    const resultado = validarItemCobranca({ peca, quantidade, itens });
+    const resultado = validarItemCobranca({
+      peca,
+      quantidade,
+      itens,
+      estoqueVendedor,
+    });
 
     if (!resultado.valido) {
       setErroItem(resultado.mensagem);
@@ -67,12 +85,14 @@ export default function FormCobranca({ onCadastrada }) {
     }
 
     const existente = itens.find((item) => item.pecaId === peca.id);
+    const quantidadeAtualizada =
+      (existente?.quantidade ?? 0) + resultado.quantidade;
 
     if (existente) {
       setItens((atuais) =>
         atuais.map((item) =>
           item.pecaId === peca.id
-            ? { ...item, quantidade: item.quantidade + resultado.quantidade }
+            ? { ...item, quantidade: quantidadeAtualizada }
             : item,
         ),
       );
@@ -81,6 +101,7 @@ export default function FormCobranca({ onCadastrada }) {
         ...atuais,
         {
           pecaId: peca.id,
+          codigo: peca.codigo,
           nome: peca.nome,
           valorUnitario: peca.valor,
           quantidade: resultado.quantidade,
@@ -92,6 +113,18 @@ export default function FormCobranca({ onCadastrada }) {
     setQuantidade("1");
     setErroItem("");
     limparErro("itens");
+    setItemDestacado({ id: peca.id, token: Date.now() });
+    setItemFeedback(
+      existente
+        ? `${peca.nome}: quantidade atualizada para ${quantidadeAtualizada} unidades.`
+        : `${peca.nome} adicionada à cobrança.`,
+    );
+    mostrarToast(
+      "sucesso",
+      existente
+        ? `${peca.nome}: quantidade atualizada para ${quantidadeAtualizada} unidades.`
+        : `${peca.nome} adicionada à cobrança.`,
+    );
   };
 
   const removerPeca = (id) => {
@@ -109,12 +142,14 @@ export default function FormCobranca({ onCadastrada }) {
         cliente,
         documento,
         telefone,
+        vendedor,
         itens,
         formaVenda,
         parcelas,
         dataLimite,
       },
       pecas,
+      estoqueVendedor,
     );
 
     const marcarErros = () => {
@@ -143,15 +178,21 @@ export default function FormCobranca({ onCadastrada }) {
       return;
     }
 
-    cadastrarCobranca({
+    const cadastro = cadastrarCobranca({
       cliente: cliente.trim(),
       documento,
       telefone,
+      vendedor,
       itens,
       formaVenda,
       parcelas: Number(parcelas),
       vencimento: dataBrParaIso(dataLimite),
     });
+
+    if (!cadastro.sucesso) {
+      mostrarToast("erro", cadastro.mensagem);
+      return;
+    }
 
     mostrarToast("sucesso", MENSAGENS.cobrancaSucesso);
     onCadastrada?.();
@@ -219,6 +260,27 @@ export default function FormCobranca({ onCadastrada }) {
         </section>
 
         <section className="form-cobranca__secao">
+          <h3 className="form-cobranca__secao-titulo">Vendedor</h3>
+          <SelectField
+            label="Vendedor responsável"
+            placeholder="Selecione um vendedor"
+            value={vendedor}
+            onChange={(valor) => {
+              setVendedor(valor);
+              setItens([]);
+              setPecaId("");
+              setErroItem("");
+              setItemFeedback("");
+              setItemDestacado(null);
+              limparErro("vendedor");
+              limparErro("itens");
+            }}
+            erro={Boolean(erros.vendedor)}
+            opcoes={["João", "Maria"]}
+          />
+        </section>
+
+        <section className="form-cobranca__secao">
           <h3 className="form-cobranca__secao-titulo">Peças da venda</h3>
 
           <div className="form-cobranca__peca">
@@ -226,6 +288,7 @@ export default function FormCobranca({ onCadastrada }) {
               label="Peça"
               placeholder="Selecione"
               value={pecaId}
+              disabled={!vendedor}
               onChange={(valor) => {
                 setPecaId(valor);
                 setErroItem("");
@@ -234,7 +297,7 @@ export default function FormCobranca({ onCadastrada }) {
               erro={Boolean(erros.itens)}
               opcoes={pecas.map((peca) => ({
                 valor: peca.id,
-                rotulo: `${peca.nome} · ${peca.quantidade} disponíveis`,
+                rotulo: `${peca.nome} · ${Number(estoqueVendedor[peca.codigo]) || 0} com ${vendedor || "vendedor"}`,
               }))}
               containerClassName="form-cobranca__peca-select"
             />
@@ -275,7 +338,16 @@ export default function FormCobranca({ onCadastrada }) {
             </p>
           ) : null}
 
-          <ItensCobranca itens={itens} onRemover={removerPeca} />
+          {itemFeedback ? (
+            <p className="form-cobranca__feedback" role="status" aria-live="polite">
+              {itemFeedback}
+            </p>
+          ) : null}
+          <ItensCobranca
+            itens={itens}
+            onRemover={removerPeca}
+            itemDestacado={itemDestacado?.id}
+          />
         </section>
 
         <section className="form-cobranca__secao">
@@ -288,7 +360,9 @@ export default function FormCobranca({ onCadastrada }) {
               value={formaVenda}
               onChange={(valor) => {
                 setFormaVenda(valor);
+                if (valor === "Pix") setParcelas("1");
                 limparErro("formaVenda");
+                limparErro("parcelas");
               }}
               erro={Boolean(erros.formaVenda)}
               opcoes={FORMAS_DE_VENDA}
@@ -297,6 +371,7 @@ export default function FormCobranca({ onCadastrada }) {
             <SelectField
               label="Quantidade de parcelas"
               value={parcelas}
+              disabled={formaVenda === "Pix"}
               onChange={(valor) => {
                 setParcelas(valor);
                 limparErro("parcelas");
@@ -305,6 +380,11 @@ export default function FormCobranca({ onCadastrada }) {
               opcoes={PARCELAS}
             />
           </div>
+          {formaVenda === "Pix" ? (
+            <p className="form-cobranca__dica">
+              Pix permite somente pagamento à vista.
+            </p>
+          ) : null}
 
           <DateField
             label="Data limite (vencimento)"

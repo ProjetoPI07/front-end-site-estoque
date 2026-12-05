@@ -13,13 +13,20 @@ export const FORMAS_DE_VENDA = ["Cartão", "Dinheiro", "Pix"];
 export const PARCELAS_MIN = 1;
 export const PARCELAS_MAX = 12;
 
-function mensagemDisponibilidade(peca, disponivel) {
+function mensagemDisponibilidade(peca, disponivel, estoqueVendedor = false) {
   return `Quantidade indisponível. Há ${disponivel} ${
     disponivel === 1 ? "unidade" : "unidades"
-  } desta peça em estoque.`;
+  } desta peça ${
+    estoqueVendedor ? "com o vendedor" : "em estoque"
+  }.`;
 }
 
-export function validarItemCobranca({ peca, quantidade, itens = [] }) {
+export function validarItemCobranca({
+  peca,
+  quantidade,
+  itens = [],
+  estoqueVendedor,
+}) {
   if (!peca) {
     return {
       valido: false,
@@ -41,13 +48,19 @@ export function validarItemCobranca({ peca, quantidade, itens = [] }) {
     (item) => Number(item.pecaId) === Number(peca.id),
   );
   const soma = (existente?.quantidade ?? 0) + quantidadeNumero;
-  const disponivel = Number(peca.quantidade) || 0;
+  const disponivel = estoqueVendedor
+    ? Number(estoqueVendedor[peca.codigo]) || 0
+    : Number(peca.quantidade) || 0;
 
   if (soma > disponivel) {
     return {
       valido: false,
       tipo: "invalido",
-      mensagem: mensagemDisponibilidade(peca, disponivel),
+      mensagem: mensagemDisponibilidade(
+        peca,
+        disponivel,
+        Boolean(estoqueVendedor),
+      ),
       disponivel,
     };
   }
@@ -59,7 +72,7 @@ export function validarItemCobranca({ peca, quantidade, itens = [] }) {
   };
 }
 
-export function validarCobranca(dados, pecas = []) {
+export function validarCobranca(dados, pecas = [], estoqueVendedor) {
   const vazios = [];
   const invalidos = [];
   const erros = {};
@@ -82,6 +95,9 @@ export function validarCobranca(dados, pecas = []) {
   verificar("cliente", dados.cliente, nomeValido);
   verificar("documento", dados.documento, documentoValido);
   verificar("telefone", dados.telefone, telefoneValido);
+  verificar("vendedor", dados.vendedor, (valor) =>
+    ["João", "Maria"].includes(valor),
+  );
   verificar("formaVenda", dados.formaVenda, (valor) =>
     FORMAS_DE_VENDA.includes(valor),
   );
@@ -90,7 +106,8 @@ export function validarCobranca(dados, pecas = []) {
     return (
       Number.isInteger(numero) &&
       numero >= PARCELAS_MIN &&
-      numero <= PARCELAS_MAX
+      numero <= PARCELAS_MAX &&
+      (dados.formaVenda !== "Pix" || numero === 1)
     );
   });
   verificar("dataLimite", dados.dataLimite, (valor) => {
@@ -129,10 +146,16 @@ export function validarCobranca(dados, pecas = []) {
         (quantidadesPorPeca.get(peca.id) ?? 0) + quantidade;
       quantidadesPorPeca.set(peca.id, soma);
 
-      const disponivel = Number(peca.quantidade) || 0;
+      const disponivel = estoqueVendedor
+        ? Number(estoqueVendedor[peca.codigo]) || 0
+        : Number(peca.quantidade) || 0;
       if (soma > disponivel) {
         apontar("itens", "invalido");
-        mensagemItens = mensagemDisponibilidade(peca, disponivel);
+        mensagemItens = mensagemDisponibilidade(
+          peca,
+          disponivel,
+          Boolean(estoqueVendedor),
+        );
         break;
       }
     }

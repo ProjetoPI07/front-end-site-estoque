@@ -4,7 +4,9 @@ import Tabs from "../../components/ui/Tabs";
 import ListaCobrancas from "../../components/cobrancas/ListaCobrancas";
 import FormCobranca from "../../components/cobrancas/FormCobranca";
 import ConfirmacaoBaixaTotal from "../../components/cobrancas/ConfirmacaoBaixaTotal";
+import EditarCondicoesCobranca from "../../components/cobrancas/EditarCondicoesCobranca";
 import { useDados } from "../../context/AppContext";
+import { useToast } from "../../context/ToastContext";
 import "./Cobrancas.css";
 
 const ABAS = [
@@ -13,9 +15,17 @@ const ABAS = [
 ];
 
 export default function Cobrancas() {
-  const { cobrancas, baixarParcela, baixarTotal } = useDados();
+  const {
+    cobrancas,
+    baixarParcela,
+    baixarTotal,
+    marcarComoNaoPago,
+    editarCobranca,
+  } = useDados();
+  const { mostrarToast } = useToast();
   const [aba, setAba] = useState("registradas");
   const [confirmacao, setConfirmacao] = useState(null);
+  const [edicao, setEdicao] = useState(null);
   const [, setRelogio] = useState(0);
 
   useEffect(() => {
@@ -31,6 +41,17 @@ export default function Cobrancas() {
     if (!confirmacao) return;
     baixarTotal(confirmacao.id);
     setConfirmacao(null);
+  };
+
+  const salvarEdicao = (dados) => {
+    editarCobranca(edicao.id, dados);
+    mostrarToast("sucesso", "Cobrança atualizada com sucesso.");
+    setEdicao(null);
+  };
+
+  const desfazerPagamento = (cobranca) => {
+    marcarComoNaoPago(cobranca.id);
+    mostrarToast("sucesso", `Cobrança de ${cobranca.cliente} marcada como não paga.`);
   };
 
   return (
@@ -59,6 +80,8 @@ export default function Cobrancas() {
             cobrancas={cobrancas}
             onBaixarParcela={(cobranca) => baixarParcela(cobranca.id)}
             onBaixaTotal={setConfirmacao}
+            onMarcarComoNaoPago={desfazerPagamento}
+            onEditar={setEdicao}
           />
         ) : (
           <FormCobranca onCadastrada={() => setAba("registradas")} />
@@ -70,6 +93,13 @@ export default function Cobrancas() {
           cobranca={confirmacao}
           onCancelar={() => setConfirmacao(null)}
           onConfirmar={confirmarBaixaTotal}
+        />
+      ) : null}
+      {edicao ? (
+        <EditarCondicoesCobranca
+          cobranca={edicao}
+          onCancelar={() => setEdicao(null)}
+          onSalvar={salvarEdicao}
         />
       ) : null}
     </div>

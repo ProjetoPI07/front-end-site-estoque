@@ -2,6 +2,27 @@
   margin-top: 24px;
 }
 
+.editar-cobranca__campos {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.editar-cobranca__dica,
+.editar-cobranca__erro {
+  margin-top: 10px;
+  font-size: calc(13px + var(--zoom-offset, 0px));
+  line-height: 1.45;
+}
+
+.editar-cobranca__dica {
+  color: var(--cor-texto-secundario);
+}
+
+.editar-cobranca__erro {
+  color: var(--cor-erro-escuro);
+}
+
 @media (max-width: 800px) {
   .cobrancas__conteudo {
     margin-top: 16px;

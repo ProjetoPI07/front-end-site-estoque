@@ -16,6 +16,19 @@
   font-size: calc(14px + var(--zoom-offset, 0px));
 }
 
+.itens-cobranca__item--destacado {
+  border-color: #86c99b;
+  background: #effaf2;
+  box-shadow: 0 0 0 3px rgb(34 139 71 / 10%);
+  animation: item-cobranca-destaque 260ms ease-out;
+}
+
+@keyframes item-cobranca-destaque {
+  50% {
+    transform: scale(1.015);
+  }
+}
+
 .itens-cobranca__quantidade {
   display: inline-flex;
   align-items: center;

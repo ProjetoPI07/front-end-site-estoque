@@ -12,7 +12,7 @@ export default function ConfirmacaoBaixaTotal({
 
   return (
     <Modal
-      titulo="Confirmar baixa total"
+      titulo="Confirmar pagamento total?"
       subtitulo="Registre o pagamento integral desta cobrança."
       onFechar={onCancelar}
       largura="520px"
@@ -23,7 +23,7 @@ export default function ConfirmacaoBaixaTotal({
             Cancelar
           </Button>
           <Button variante="primaria" onClick={onConfirmar}>
-            Confirmar baixa total
+            Confirmar como pago
           </Button>
         </>
       }
@@ -34,8 +34,8 @@ export default function ConfirmacaoBaixaTotal({
         </span>
 
         <p className="confirmacao-baixa__texto">
-          Você está dando baixa total na cobrança de{" "}
-          <strong>{cobranca.cliente}</strong>.
+          A cobrança de <strong>{cobranca.cliente}</strong> será marcada como
+          totalmente paga e permanecerá disponível no histórico.
         </p>
 
         <div className="confirmacao-baixa__resumo">

@@ -8,7 +8,10 @@ import StatusPill from "../../components/ui/StatusPill";
 import Icon from "../../components/ui/Icon";
 import Modal from "../../components/ui/Modal";
 import Button from "../../components/ui/Button";
+import Tabs from "../../components/ui/Tabs";
 import { useDados } from "../../context/AppContext";
+import { useToast } from "../../context/ToastContext";
+import { apenasDigitos } from "../../utils/mascaras";
 import {
   rotuloStatusPeca,
   statusPeca,
@@ -24,11 +27,21 @@ const FILTROS = [
   { valor: "critico", rotulo: "Crítico" },
 ];
 
+const SECOES = [
+  { id: "loja", rotulo: "Estoque da loja", icone: "box" },
+  { id: "vendedores", rotulo: "Estoque vendedores", icone: "boxOpen" },
+];
+
 export default function Estoque() {
-  const { pecas } = useDados();
+  const { pecas, estoquesVendedores, transferirParaVendedor } = useDados();
+  const { mostrarToast } = useToast();
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState("todos");
   const [detalhe, setDetalhe] = useState(null);
+  const [secao, setSecao] = useState("loja");
+  const [vendedor, setVendedor] = useState("João");
+  const [pecaTransferencia, setPecaTransferencia] = useState("");
+  const [quantidadeTransferencia, setQuantidadeTransferencia] = useState("1");
   const navegar = useNavigate();
 
   const pecasFiltradas = useMemo(() => {
@@ -58,6 +71,33 @@ export default function Estoque() {
     navegar(`/pecas/editar?peca=${peca.id}`);
   };
 
+  const transferir = (evento) => {
+    evento.preventDefault();
+    const quantidade = Number(quantidadeTransferencia);
+    const resultado = transferirParaVendedor(
+      vendedor,
+      pecaTransferencia,
+      quantidade,
+    );
+
+    if (!resultado.sucesso) {
+      mostrarToast("erro", resultado.mensagem);
+      return;
+    }
+
+    mostrarToast(
+      "sucesso",
+      `${quantidade} unidade(s) transferida(s) para ${vendedor}.`,
+    );
+    setPecaTransferencia("");
+    setQuantidadeTransferencia("1");
+  };
+
+  const totalVendedor = Object.values(estoquesVendedores[vendedor] ?? {}).reduce(
+    (total, quantidade) => total + quantidade,
+    0,
+  );
+
   return (
     <div className="estoque">
       <PageHeader
@@ -66,6 +106,15 @@ export default function Estoque() {
         subtitulo="Acompanhe e gerencie todas as peças do inventário."
       />
 
+      <Tabs
+        itens={SECOES}
+        ativa={secao}
+        onChange={setSecao}
+        rotulo="Seções do estoque"
+      />
+
+      {secao === "loja" ? (
+        <>
       <div className="estoque__toolbar">
         <TextField
           icone="search"
@@ -158,6 +207,86 @@ export default function Estoque() {
           </nav>
         </div>
       </Card>
+        </>
+      ) : (
+        <section className="estoque-vendedores">
+          <div className="estoque-vendedores__topo">
+            <div>
+              <h2>Estoque dos vendedores</h2>
+              <p>Gerencie as peças disponíveis para cada vendedor.</p>
+            </div>
+            <SelectField
+              label="Vendedor"
+              value={vendedor}
+              onChange={setVendedor}
+              opcoes={["João", "Maria"]}
+              containerClassName="estoque-vendedores__seletor"
+            />
+          </div>
+
+          <Card className="estoque-vendedores__resumo">
+            <span className="estoque-vendedores__resumo-icone" aria-hidden="true">
+              <Icon name="boxOpen" size={22} />
+            </span>
+            <div>
+              <span>Total com {vendedor}</span>
+              <strong>{totalVendedor} unidades</strong>
+            </div>
+          </Card>
+
+          <Card className="estoque-vendedores__transferencia">
+            <div className="estoque-vendedores__secao-cabecalho">
+              <h3>Adicionar peças ao vendedor</h3>
+              <p>A quantidade será debitada do estoque da loja.</p>
+            </div>
+            <form onSubmit={transferir} className="estoque-vendedores__form">
+              <SelectField
+                label="Peça da loja"
+                placeholder="Selecione uma peça"
+                value={pecaTransferencia}
+                onChange={setPecaTransferencia}
+                opcoes={pecas.map((peca) => ({
+                  valor: peca.id,
+                  rotulo: `${peca.nome} — ${peca.quantidade} na loja`,
+                }))}
+              />
+              <TextField
+                label="Quantidade"
+                value={quantidadeTransferencia}
+                onChange={setQuantidadeTransferencia}
+                mask={(valor) => apenasDigitos(valor).slice(0, 4)}
+                inputMode="numeric"
+              />
+              <Button
+                type="submit"
+                variante="primaria"
+                icone="plus"
+                iconePosicao="esquerda"
+              >
+                Adicionar ao vendedor
+              </Button>
+            </form>
+          </Card>
+
+          <div className="estoque-vendedores__grade">
+            {pecas.map((peca) => (
+              <Card className="estoque-vendedores__peca" key={peca.id}>
+                <span className="estoque-vendedores__peca-icone" aria-hidden="true">
+                  <Icon name="box" size={20} />
+                </span>
+                <div className="estoque-vendedores__peca-dados">
+                  <strong>{peca.nome}</strong>
+                  <span>{peca.codigo}</span>
+                </div>
+                <b>{Number(estoquesVendedores[vendedor]?.[peca.codigo]) || 0} un.</b>
+              </Card>
+            ))}
+            {pecas.length === 0 ? (
+              <p className="estoque-vendedores__vazio">Nenhuma peça cadastrada.</p>
+            ) : null}
+          </div>
+        </section>
+      )}
 
       {detalhe ? (
         <Modal

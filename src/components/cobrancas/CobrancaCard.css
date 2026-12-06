@@ -146,6 +146,7 @@
 
 .cobranca-card__acoes {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
@@ -185,7 +186,7 @@
   }
 
   .cobranca-card__acoes .botao {
-    flex: 1;
+    flex: 1 1 140px;
   }
 
   .cobranca-card__historico {

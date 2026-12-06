@@ -5,6 +5,139 @@
   margin-bottom: 22px;
 }
 
+.estoque-vendedores {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 22px;
+}
+
+.estoque-vendedores__topo {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.estoque-vendedores__topo h2,
+.estoque-vendedores__secao-cabecalho h3 {
+  color: var(--cor-texto);
+  font-size: calc(20px + var(--zoom-offset, 0px));
+  font-weight: 600;
+}
+
+.estoque-vendedores__topo p,
+.estoque-vendedores__secao-cabecalho p {
+  margin-top: 4px;
+  color: var(--cor-texto-secundario);
+  font-size: calc(14px + var(--zoom-offset, 0px));
+}
+
+.estoque-vendedores__seletor {
+  width: min(100%, 260px);
+}
+
+.estoque-vendedores__resumo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 22px;
+  border-radius: 12px;
+}
+
+.estoque-vendedores__resumo-icone,
+.estoque-vendedores__peca-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: var(--cor-primaria-suave);
+  color: var(--cor-primaria);
+}
+
+.estoque-vendedores__resumo div,
+.estoque-vendedores__peca-dados {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.estoque-vendedores__resumo div span {
+  color: var(--cor-texto-secundario);
+  font-size: calc(13px + var(--zoom-offset, 0px));
+}
+
+.estoque-vendedores__resumo strong {
+  color: var(--cor-texto);
+  font-size: calc(19px + var(--zoom-offset, 0px));
+}
+
+.estoque-vendedores__transferencia {
+  padding: 22px;
+  border-radius: 12px;
+}
+
+.estoque-vendedores__form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px auto;
+  align-items: end;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.estoque-vendedores__form .botao {
+  min-height: 48px;
+}
+
+.estoque-vendedores__grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.estoque-vendedores__peca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px 16px;
+  border-radius: 10px;
+}
+
+.estoque-vendedores__peca-dados {
+  flex: 1;
+}
+
+.estoque-vendedores__peca-dados strong {
+  overflow: hidden;
+  color: var(--cor-texto);
+  font-size: calc(14px + var(--zoom-offset, 0px));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.estoque-vendedores__peca-dados span {
+  color: var(--cor-texto-terciario);
+  font-size: calc(12px + var(--zoom-offset, 0px));
+}
+
+.estoque-vendedores__peca > b {
+  flex: 0 0 auto;
+  color: var(--cor-primaria);
+  font-size: calc(15px + var(--zoom-offset, 0px));
+}
+
+.estoque-vendedores__vazio {
+  grid-column: 1 / -1;
+  padding: 28px;
+  color: var(--cor-texto-secundario);
+  text-align: center;
+}
+
 .estoque__busca .campo__input {
   height: 50px;
   border-radius: 10px;
@@ -243,6 +376,28 @@
 }
 
 @media (max-width: 800px) {
+  .estoque-vendedores__topo {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .estoque-vendedores__seletor {
+    width: 100%;
+  }
+
+  .estoque-vendedores__form {
+    grid-template-columns: minmax(0, 1fr) 74px;
+  }
+
+  .estoque-vendedores__form .botao {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .estoque-vendedores__grade {
+    grid-template-columns: 1fr;
+  }
+
   .estoque__toolbar {
     grid-template-columns: 1fr;
     gap: 12px;

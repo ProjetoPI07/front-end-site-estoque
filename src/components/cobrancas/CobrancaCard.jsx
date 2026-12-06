@@ -13,6 +13,8 @@ export default function CobrancaCard({
   cobranca,
   onBaixarParcela,
   onBaixaTotal,
+  onMarcarComoNaoPago,
+  onEditar,
 }) {
   const status = statusCobranca(cobranca);
   const pago = status === "pago";
@@ -54,6 +56,10 @@ export default function CobrancaCard({
 
         <div className="cobranca-card__info">
           <div>
+            <span>Vendedor</span>
+            <strong>{cobranca.vendedor || "Não informado"}</strong>
+          </div>
+          <div>
             <span>Forma de venda</span>
             <strong>{cobranca.formaVenda}</strong>
           </div>
@@ -82,26 +88,44 @@ export default function CobrancaCard({
         <p className="cobranca-card__historico">
           Pagamento concluído · mantido no histórico
         </p>
-      ) : (
-        <div className="cobranca-card__acoes">
-          {podeBaixarParcela ? (
-            <Button
-              variante="secundaria"
-              className="botao--compacto"
-              onClick={() => onBaixarParcela?.(cobranca)}
-            >
-              Baixar parcela
-            </Button>
-          ) : null}
+      ) : null}
+      <div className="cobranca-card__acoes">
+        {!pago && podeBaixarParcela ? (
+          <Button
+            variante="secundaria"
+            className="botao--compacto"
+            onClick={() => onBaixarParcela?.(cobranca)}
+          >
+            Registrar parcela paga
+          </Button>
+        ) : null}
+        {!pago ? (
           <Button
             variante="primaria"
             className="botao--compacto"
             onClick={() => onBaixaTotal?.(cobranca)}
           >
-            Baixa total
+            Marcar como pago
           </Button>
-        </div>
-      )}
+        ) : (
+          <Button
+            variante="secundaria"
+            className="botao--compacto"
+            onClick={() => onMarcarComoNaoPago?.(cobranca)}
+          >
+            Marcar como não pago
+          </Button>
+        )}
+        <Button
+          variante="secundaria"
+          className="botao--compacto"
+          icone="pencil"
+          iconePosicao="esquerda"
+          onClick={() => onEditar?.(cobranca)}
+        >
+          Editar cobrança
+        </Button>
+      </div>
     </article>
   );
 }

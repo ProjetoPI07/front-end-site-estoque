@@ -7,6 +7,8 @@ export default function ListaCobrancas({
   cobrancas,
   onBaixarParcela,
   onBaixaTotal,
+  onMarcarComoNaoPago,
+  onEditar,
 }) {
   const total = cobrancas.length;
 
@@ -36,6 +38,8 @@ export default function ListaCobrancas({
               cobranca={cobranca}
               onBaixarParcela={onBaixarParcela}
               onBaixaTotal={onBaixaTotal}
+              onMarcarComoNaoPago={onMarcarComoNaoPago}
+              onEditar={onEditar}
             />
           ))}
         </div>

@@ -8,20 +8,38 @@ import { autenticar, encerrarSessao } from "../services/autenticacao";
 
 const AuthContext = createContext(null);
 
+const USUARIO_PREVIEW = {
+  id: "preview-local",
+  nome: "Usuário de demonstração",
+  cargo: "Pré-visualização local",
+};
+
+function deveAtivarPreview() {
+  return (
+    import.meta.env.DEV &&
+    new URLSearchParams(window.location.search).get("preview") === "1"
+  );
+}
+
 export function AuthProvider({ children }) {
-  const [usuario, setUsuario] = useState(null);
+  const [modoPreview, setModoPreview] = useState(deveAtivarPreview);
+  const [usuario, setUsuario] = useState(() =>
+    deveAtivarPreview() ? USUARIO_PREVIEW : null,
+  );
 
   const entrar = useCallback(async (email, senha) => {
     const perfil = await autenticar(email, senha);
     if (!perfil) return false;
+    setModoPreview(false);
     setUsuario(perfil);
     return true;
   }, []);
 
   const sair = useCallback(async () => {
-    await encerrarSessao();
+    if (!modoPreview) await encerrarSessao();
+    setModoPreview(false);
     setUsuario(null);
-  }, []);
+  }, [modoPreview]);
 
   const valor = useMemo(
     () => ({ usuario, entrar, sair }),
@@ -61,6 +79,10 @@ function proximoId(itens) {
 export function DadosProvider({ children }) {
   const [pecas, setPecas] = useState(seedPecas);
   const [cobrancas, setCobrancas] = useState(seedCobrancas);
+  const [estoquesVendedores, setEstoquesVendedores] = useState(() => ({
+    João: Object.fromEntries(seedPecas.map((peca) => [peca.codigo, 0])),
+    Maria: Object.fromEntries(seedPecas.map((peca) => [peca.codigo, 0])),
+  }));
 
   const cadastrarPeca = useCallback((dados) => {
     setPecas((atuais) => {
@@ -100,6 +122,47 @@ export function DadosProvider({ children }) {
   }, []);
 
   const cadastrarCobranca = useCallback((dados) => {
+    const vendedor = dados.vendedor;
+    if (!Array.isArray(dados.itens) || dados.itens.length === 0) {
+      return {
+        sucesso: false,
+        mensagem: "Adicione ao menos uma peça à cobrança.",
+      };
+    }
+    if (vendedor !== "João" && vendedor !== "Maria") {
+      return { sucesso: false, mensagem: "Selecione um vendedor." };
+    }
+
+    const estoqueVendedor = estoquesVendedores[vendedor];
+    const quantidadesPorCodigo = new Map();
+    for (const item of dados.itens) {
+      const peca = pecas.find((atual) => atual.id === item.pecaId);
+      const disponivel = peca ? Number(estoqueVendedor[peca.codigo]) || 0 : 0;
+      if (!peca || !Number.isInteger(item.quantidade) || item.quantidade <= 0) {
+        return {
+          sucesso: false,
+          mensagem: "Uma das peças da cobrança não é válida.",
+        };
+      }
+      const quantidadeTotal =
+        (quantidadesPorCodigo.get(peca.codigo) ?? 0) + item.quantidade;
+      quantidadesPorCodigo.set(peca.codigo, quantidadeTotal);
+      if (quantidadeTotal > disponivel) {
+        return {
+          sucesso: false,
+          mensagem: `Estoque insuficiente de ${peca.nome}. Disponível: ${disponivel}.`,
+        };
+      }
+    }
+
+    setEstoquesVendedores((atuais) => {
+      const estoqueAtualizado = { ...atuais[vendedor] };
+      dados.itens.forEach((item) => {
+        const peca = pecas.find((atual) => atual.id === item.pecaId);
+        estoqueAtualizado[peca.codigo] -= item.quantidade;
+      });
+      return { ...atuais, [vendedor]: estoqueAtualizado };
+    });
     setCobrancas((atuais) => [
       ...atuais,
       {
@@ -110,7 +173,50 @@ export function DadosProvider({ children }) {
         parcelasPagas: 0,
       },
     ]);
-  }, []);
+    return { sucesso: true };
+  }, [estoquesVendedores, pecas]);
+
+  const transferirParaVendedor = useCallback(
+    (vendedor, pecaId, quantidade) => {
+      const peca = pecas.find((atual) => atual.id === Number(pecaId));
+      if (!peca) {
+        return { sucesso: false, mensagem: "Selecione uma peça válida." };
+      }
+      if (!Number.isInteger(quantidade) || quantidade <= 0) {
+        return {
+          sucesso: false,
+          mensagem: "Informe uma quantidade inteira maior que zero.",
+        };
+      }
+      if (vendedor !== "João" && vendedor !== "Maria") {
+        return { sucesso: false, mensagem: "Selecione um vendedor válido." };
+      }
+      if (quantidade > peca.quantidade) {
+        return {
+          sucesso: false,
+          mensagem: `A loja possui somente ${peca.quantidade} unidades de ${peca.nome}.`,
+        };
+      }
+
+      setPecas((atuais) =>
+        atuais.map((atual) =>
+          atual.id === peca.id
+            ? { ...atual, quantidade: atual.quantidade - quantidade }
+            : atual,
+        ),
+      );
+      setEstoquesVendedores((atuais) => ({
+        ...atuais,
+        [vendedor]: {
+          ...atuais[vendedor],
+          [peca.codigo]:
+            (Number(atuais[vendedor][peca.codigo]) || 0) + quantidade,
+        },
+      }));
+      return { sucesso: true };
+    },
+    [pecas],
+  );
 
   const baixarParcela = useCallback((id) => {
     setCobrancas((atuais) =>
@@ -132,26 +238,55 @@ export function DadosProvider({ children }) {
     );
   }, []);
 
+  const marcarComoNaoPago = useCallback((id) => {
+    setCobrancas((atuais) =>
+      atuais.map((cobranca) =>
+        cobranca.id === id
+          ? {
+              ...cobranca,
+              parcelasPagas: 0,
+            }
+          : cobranca,
+      ),
+    );
+  }, []);
+
+  const editarCobranca = useCallback((id, dados) => {
+    setCobrancas((atuais) =>
+      atuais.map((cobranca) =>
+        cobranca.id === id ? { ...cobranca, ...dados } : cobranca,
+      ),
+    );
+  }, []);
+
   const valor = useMemo(
     () => ({
       pecas,
       cobrancas,
+      estoquesVendedores,
       cadastrarPeca,
       editarPeca,
       ajustarQuantidade,
       cadastrarCobranca,
+      transferirParaVendedor,
       baixarParcela,
       baixarTotal,
+      marcarComoNaoPago,
+      editarCobranca,
     }),
     [
       pecas,
       cobrancas,
+      estoquesVendedores,
       cadastrarPeca,
       editarPeca,
       ajustarQuantidade,
       cadastrarCobranca,
+      transferirParaVendedor,
       baixarParcela,
       baixarTotal,
+      marcarComoNaoPago,
+      editarCobranca,
     ],
   );
 
